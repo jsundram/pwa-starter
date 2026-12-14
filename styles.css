@@ -29,6 +29,18 @@ body{
    off the browser's own pull-to-refresh (Chrome on Android documents exactly that), and
    pullToRefresh.js only replaces it in standalone — so a tab would be left with no refresh at all. */
 @media (display-mode: standalone){ body{ overscroll-behavior-y:none } }
+
+/* iOS 26+ blurs the top of an INSTALLED app unless WebKit finds a solid, full-width fixed element
+   4px below the top centre; then it paints the status bar that colour instead. In iOS 27.2
+   simulators 5px worked on iPhone and iPad and 4px didn't; 6px also covers the row WebKit samples
+   for the colour. It must be in the HTML (iPad decides in the first frames and keeps the blur), no
+   fixed element may sit over it at the top centre, and it can't help an app installed with the
+   black-translucent status bar. WebKit's rules: https://github.com/rexdotsh/ios-pwa-top-blur */
+#top-edge{ display:none }
+@media (display-mode: standalone){
+  #top-edge{ display:block; position:fixed; top:0; left:0; right:0; height:6px;
+             background-color:var(--bg); z-index:40 }   /* under #ptr-indicator mid-pull */
+}
 main{ max-width:var(--maxw); margin:0 auto }   /* mobile-first: full-width phone, capped desktop */
 
 .head{ display:flex; align-items:baseline; gap:10px; margin-bottom:16px }
