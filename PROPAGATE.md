@@ -405,6 +405,24 @@ whether the entries above ever landed, so a gap in it is a gap in all of them.
 
 ## styles.css
 
+- bc931bd  **A 6px fixed `#top-edge` band, first in `<body>`, stops iOS 26+ blurring the top of the
+  installed app.** Without a solid, full-width fixed element 4px below the top centre, WebKit
+  blurs content scrolled under the status bar (and on iPad, under it at rest). Copy the
+  `<div id="top-edge">` line from `index.html` and the `#top-edge` rules from `styles.css`, with
+  `background-color` set to your page background. Three things decide whether it works, so check
+  each rather than just pasting:
+  - **The status-bar style must not be `black-translucent`.** With it, nothing on the page clears
+    the blur. iOS reads the tag only when the icon is added, so after changing it, remove the icon
+    and add it again (that may clear the app's storage).
+  - **It must be in the HTML**, not inserted by script: iPad decides in the first frames.
+  - **Nothing fixed may cover it at the top centre** (a toast, pill or header above it in z-order).
+    A tall fixed header that is itself solid and full width already does the job.
+  Content within 6px of the top is covered; `quartet-log` (`717f9c8`) had to shrink its band from
+  9px to 6px to stop it clipping its title. Known affected, from a scan of `~/Dropbox/Code`:
+  `black-translucent`, so change the tag first: `gallery-deck`, `viz.runningwithdata.com/healthdata`.
+  `default` with no band: `quartet-composers`, `quartets.boccherini.org`, `maine`, `gcal`,
+  `mbta-glx`, `wtq`, `haydn-info-card`, `lissajous-tuner`. Done: `quartet-log`.
+
 - 498dd20  **`overscroll-behavior-y:none` belongs inside `@media (display-mode: standalone)`, never
   bare on `body`.** In a browser tab it also switches off the browser's own pull-to-refresh
   (Chrome on Android documents exactly that), and `pullToRefresh.js` only stands in when
